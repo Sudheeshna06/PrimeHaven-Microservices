@@ -2,6 +2,7 @@ package com.primehaven.payment.service;
 
 import com.primehaven.payment.dto.PaymentRequest;
 import com.primehaven.payment.dto.PaymentResponse;
+import com.primehaven.payment.exception.ResourceNotFoundException;
 import com.primehaven.payment.model.Payment;
 import com.primehaven.payment.repository.PaymentRepository;
 import org.springframework.stereotype.Service;
@@ -66,13 +67,13 @@ public class PaymentService {
 
     public PaymentResponse getPaymentById(Long id) {
         Payment payment = paymentRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Payment record not found with ID: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Payment record not found with ID: " + id));
         return mapToResponse(payment);
     }
 
     public PaymentResponse getPaymentByTransactionId(String transactionId) {
         Payment payment = paymentRepository.findByTransactionId(transactionId)
-                .orElseThrow(() -> new RuntimeException("Payment record not found with Transaction ID: " + transactionId));
+                .orElseThrow(() -> new ResourceNotFoundException("Payment record not found with Transaction ID: " + transactionId));
         return mapToResponse(payment);
     }
 

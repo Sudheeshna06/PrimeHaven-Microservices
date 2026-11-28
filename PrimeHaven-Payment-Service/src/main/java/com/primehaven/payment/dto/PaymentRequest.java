@@ -4,14 +4,18 @@ import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Positive;
 import java.math.BigDecimal;
 
 public class PaymentRequest {
 
     @NotNull(message = "Property ID is required")
+    @Positive(message = "Property ID must be a positive number")
     private Long propertyId;
 
     @NotNull(message = "Payer user ID is required")
+    @Positive(message = "Payer user ID must be a positive number")
     private Long payerUserId;
 
     @NotBlank(message = "Payer email is required")
@@ -26,6 +30,8 @@ public class PaymentRequest {
     private BigDecimal amount;
 
     @NotBlank(message = "Payment method is required (e.g. CREDIT_CARD, UPI, NET_BANKING)")
+    @Pattern(regexp = "(?i)^(CREDIT_CARD|DEBIT_CARD|UPI|NET_BANKING)$",
+             message = "Payment method must be CREDIT_CARD, DEBIT_CARD, UPI, or NET_BANKING")
     private String paymentMethod;
 
     public PaymentRequest() {
