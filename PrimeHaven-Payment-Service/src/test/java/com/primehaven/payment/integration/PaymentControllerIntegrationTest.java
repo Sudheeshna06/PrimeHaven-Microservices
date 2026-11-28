@@ -118,6 +118,12 @@ class PaymentControllerIntegrationTest {
                 .andExpect(jsonPath("$.paymentStatus").value("SUCCESS"))
                 .andExpect(jsonPath("$.emailNotificationSent").value(false));
 
-        assertThat(paymentRepository.findByPayerUserId(20L)).hasSize(1);
+        List<Payment> buyerPayments = paymentRepository.findByPayerUserId(20L);
+        assertThat(buyerPayments).hasSize(1);
+        assertThat(buyerPayments.get(0).isEmailNotificationSent()).isFalse();
+
+        mockMvc.perform(get("/payments/{id}", buyerPayments.get(0).getId()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.emailNotificationSent").value(false));
     }
 }

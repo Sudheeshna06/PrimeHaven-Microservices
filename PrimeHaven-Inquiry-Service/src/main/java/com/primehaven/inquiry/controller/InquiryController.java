@@ -25,12 +25,15 @@ public class InquiryController {
                 .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
     }
 
+    private String extractUsername(Authentication auth, String fallback) {
+        return auth != null ? auth.getName() : fallback;
+    }
+
     @PostMapping
     public ResponseEntity<Inquiry> addInquiry(
             @Valid @RequestBody InquiryRequest request,
             Authentication authentication) {
-        String username = authentication != null ? authentication.getName() : "anonymous";
-        Inquiry created = inquiryService.addInquiry(request, username);
+        Inquiry created = inquiryService.addInquiry(request, extractUsername(authentication, "anonymous"));
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
@@ -39,22 +42,19 @@ public class InquiryController {
         if (isAdmin(authentication)) {
             return ResponseEntity.ok(inquiryService.getAllInquiries());
         }
-        String username = authentication != null ? authentication.getName() : "";
-        return ResponseEntity.ok(inquiryService.getInquiriesByUsername(username));
+        return ResponseEntity.ok(inquiryService.getInquiriesByUsername(extractUsername(authentication, "")));
     }
 
     @GetMapping("/my")
     public ResponseEntity<List<Inquiry>> getMyInquiries(Authentication authentication) {
-        String username = authentication != null ? authentication.getName() : "";
-        return ResponseEntity.ok(inquiryService.getInquiriesByUsername(username));
+        return ResponseEntity.ok(inquiryService.getInquiriesByUsername(extractUsername(authentication, "")));
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<Inquiry> getInquiryById(
             @PathVariable Long id,
             Authentication authentication) {
-        String username = authentication != null ? authentication.getName() : "";
-        Inquiry inquiry = inquiryService.getInquiryById(id, username, isAdmin(authentication));
+        Inquiry inquiry = inquiryService.getInquiryById(id, extractUsername(authentication, ""), isAdmin(authentication));
         return ResponseEntity.ok(inquiry);
     }
 
@@ -63,8 +63,7 @@ public class InquiryController {
             @PathVariable Long id,
             @Valid @RequestBody InquiryRequest request,
             Authentication authentication) {
-        String username = authentication != null ? authentication.getName() : "";
-        Inquiry updated = inquiryService.updateInquiry(id, request, username, isAdmin(authentication));
+        Inquiry updated = inquiryService.updateInquiry(id, request, extractUsername(authentication, ""), isAdmin(authentication));
         return ResponseEntity.ok(updated);
     }
 
@@ -72,8 +71,7 @@ public class InquiryController {
     public ResponseEntity<Void> deleteInquiry(
             @PathVariable Long id,
             Authentication authentication) {
-        String username = authentication != null ? authentication.getName() : "";
-        inquiryService.deleteInquiry(id, username, isAdmin(authentication));
+        inquiryService.deleteInquiry(id, extractUsername(authentication, ""), isAdmin(authentication));
         return ResponseEntity.noContent().build();
     }
 }

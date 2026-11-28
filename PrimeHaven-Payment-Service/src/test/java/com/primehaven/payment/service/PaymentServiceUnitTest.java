@@ -69,8 +69,8 @@ class PaymentServiceUnitTest {
             PaymentResponse response = paymentService.processPayment(validRequest);
 
             ArgumentCaptor<Payment> paymentCaptor = ArgumentCaptor.forClass(Payment.class);
-            verify(paymentRepository, times(1)).save(paymentCaptor.capture());
-            Payment persisted = paymentCaptor.getValue();
+            verify(paymentRepository, times(2)).save(paymentCaptor.capture());
+            Payment persisted = paymentCaptor.getAllValues().get(1);
 
             assertThat(persisted.getTransactionId()).matches("^TXN-\\d{8}-[A-Z0-9]{8}$");
             assertThat(persisted.getPaymentMethod()).isEqualTo("UPI");
@@ -78,6 +78,7 @@ class PaymentServiceUnitTest {
             assertThat(persisted.getPropertyId()).isEqualTo(10L);
             assertThat(persisted.getPayerUserId()).isEqualTo(42L);
             assertThat(persisted.getAmount()).isEqualByComparingTo("50000.00");
+            assertThat(persisted.isEmailNotificationSent()).isTrue();
 
             assertThat(response.getId()).isEqualTo(1L);
             assertThat(response.getTransactionId()).isEqualTo(persisted.getTransactionId());
@@ -89,7 +90,7 @@ class PaymentServiceUnitTest {
         }
 
         @Test
-        @DisplayName("keeps payment persisted even when email notification returns false")
+        @DisplayName("keeps payment persisted with emailNotificationSent=false when email notification returns false")
         void shouldReturnPaymentResponseWhenEmailFails() {
             when(paymentRepository.save(any(Payment.class))).thenAnswer(invocation -> {
                 Payment saved = invocation.getArgument(0);
@@ -103,7 +104,8 @@ class PaymentServiceUnitTest {
             assertThat(response.getId()).isEqualTo(2L);
             assertThat(response.getPaymentStatus()).isEqualTo("SUCCESS");
             assertThat(response.isEmailNotificationSent()).isFalse();
-            verify(paymentRepository).save(any(Payment.class));
+            assertThat(response.getMessage()).contains("Email delivery unavailable");
+            verify(paymentRepository, times(2)).save(any(Payment.class));
         }
     }
 

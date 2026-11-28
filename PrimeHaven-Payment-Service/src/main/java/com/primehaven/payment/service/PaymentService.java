@@ -45,51 +45,43 @@ public class PaymentService {
 
         Payment saved = paymentRepository.save(payment);
 
-        // 3. Send automated confirmation email
+        // 3. Send automated confirmation email and persist delivery status
         boolean emailSent = emailNotificationService.sendPaymentReceiptEmail(saved);
+        saved.setEmailNotificationSent(emailSent);
+        saved = paymentRepository.save(saved);
 
-        // 4. Return response
-        return new PaymentResponse(
-                saved.getId(),
-                saved.getTransactionId(),
-                saved.getPropertyId(),
-                saved.getPayerUserId(),
-                saved.getPayerEmail(),
-                saved.getPayerName(),
-                saved.getAmount(),
-                saved.getPaymentMethod(),
-                saved.getPaymentStatus(),
-                saved.getPaymentDate(),
-                "Payment processed successfully. Email confirmation sent to " + saved.getPayerEmail(),
-                emailSent
-        );
+        String message = emailSent
+                ? "Payment processed successfully. Email confirmation sent to " + saved.getPayerEmail()
+                : "Payment processed successfully. Email delivery unavailable; receipt logged.";
+
+        return mapToResponse(saved, message);
     }
 
     public PaymentResponse getPaymentById(Long id) {
         Payment payment = paymentRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Payment record not found with ID: " + id));
-        return mapToResponse(payment);
+        return mapToResponse(payment, "Payment record retrieved");
     }
 
     public PaymentResponse getPaymentByTransactionId(String transactionId) {
         Payment payment = paymentRepository.findByTransactionId(transactionId)
                 .orElseThrow(() -> new ResourceNotFoundException("Payment record not found with Transaction ID: " + transactionId));
-        return mapToResponse(payment);
+        return mapToResponse(payment, "Payment record retrieved");
     }
 
     public List<PaymentResponse> getPaymentsByUser(Long userId) {
         return paymentRepository.findByPayerUserId(userId).stream()
-                .map(this::mapToResponse)
+                .map(p -> mapToResponse(p, "Payment record retrieved"))
                 .collect(Collectors.toList());
     }
 
     public List<PaymentResponse> getAllPayments() {
         return paymentRepository.findAll().stream()
-                .map(this::mapToResponse)
+                .map(p -> mapToResponse(p, "Payment record retrieved"))
                 .collect(Collectors.toList());
     }
 
-    private PaymentResponse mapToResponse(Payment payment) {
+    private PaymentResponse mapToResponse(Payment payment, String message) {
         return new PaymentResponse(
                 payment.getId(),
                 payment.getTransactionId(),
@@ -101,8 +93,8 @@ public class PaymentService {
                 payment.getPaymentMethod(),
                 payment.getPaymentStatus(),
                 payment.getPaymentDate(),
-                "Payment record retrieved",
-                true
+                message,
+                payment.isEmailNotificationSent()
         );
     }
 }

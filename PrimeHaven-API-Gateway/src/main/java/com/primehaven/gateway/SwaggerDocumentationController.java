@@ -169,7 +169,7 @@ public class SwaggerDocumentationController {
                   },
                   "post": {
                     "tags": ["Properties"],
-                    "summary": "Create a new property listing (Requires JWT)",
+                    "summary": "Create a new property listing (Requires ADMIN JWT)",
                     "security": [{ "bearerAuth": [] }],
                     "requestBody": {
                       "required": true,
@@ -178,24 +178,22 @@ public class SwaggerDocumentationController {
                           "schema": {
                             "type": "object",
                             "properties": {
-                              "title": { "type": "string", "example": "Luxury Villa in Beverly Hills" },
-                              "description": { "type": "string", "example": "4 BHK luxury modern villa with private pool" },
-                              "price": { "type": "number", "example": 15000000.00 },
-                              "location": { "type": "string", "example": "Hyderabad" },
-                              "propertyType": { "type": "string", "example": "VILLA" },
-                              "bedrooms": { "type": "integer", "example": 4 },
-                              "bathrooms": { "type": "integer", "example": 4 },
-                              "areaSqFt": { "type": "number", "example": 4200.0 },
-                              "featured": { "type": "boolean", "example": true }
+                              "title": { "type": "string", "example": "Mythili Villa" },
+                              "description": { "type": "string", "example": "3 BHK sea-facing villa with private pool" },
+                              "location": { "type": "string", "example": "Goa Beach Road" },
+                              "price": { "type": "number", "example": 9500000.00 },
+                              "status": { "type": "string", "example": "AVAILABLE" }
                             },
-                            "required": ["title", "price", "location", "propertyType"]
+                            "required": ["title", "location", "price"]
                           }
                         }
                       }
                     },
                     "responses": {
                       "201": { "description": "Property created" },
-                      "401": { "description": "Unauthorized" }
+                      "400": { "description": "Validation error" },
+                      "401": { "description": "Unauthorized" },
+                      "403": { "description": "Forbidden (ADMIN role required)" }
                     }
                   }
                 },
@@ -213,7 +211,7 @@ public class SwaggerDocumentationController {
                   },
                   "put": {
                     "tags": ["Properties"],
-                    "summary": "Update an existing property (Requires JWT)",
+                    "summary": "Update an existing property (Requires ADMIN JWT)",
                     "security": [{ "bearerAuth": [] }],
                     "parameters": [
                       { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" }, "example": 1 }
@@ -226,34 +224,31 @@ public class SwaggerDocumentationController {
                             "type": "object",
                             "properties": {
                               "title": { "type": "string", "example": "Updated Villa Title" },
-                              "price": { "type": "number", "example": 16000000.00 }
-                            }
+                              "description": { "type": "string", "example": "Updated description" },
+                              "location": { "type": "string", "example": "Goa" },
+                              "price": { "type": "number", "example": 10500000.00 },
+                              "status": { "type": "string", "example": "AVAILABLE" }
+                            },
+                            "required": ["title", "location", "price"]
                           }
                         }
                       }
                     },
                     "responses": {
-                      "200": { "description": "Property updated" }
+                      "200": { "description": "Property updated" },
+                      "404": { "description": "Property not found" }
                     }
                   },
                   "delete": {
                     "tags": ["Properties"],
-                    "summary": "Delete property by ID (Requires JWT)",
+                    "summary": "Delete property by ID (Requires ADMIN JWT)",
                     "security": [{ "bearerAuth": [] }],
                     "parameters": [
                       { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" }, "example": 1 }
                     ],
                     "responses": {
-                      "200": { "description": "Property deleted" }
-                    }
-                  }
-                },
-                "/properties/featured": {
-                  "get": {
-                    "tags": ["Properties"],
-                    "summary": "Get all featured properties (Public)",
-                    "responses": {
-                      "200": { "description": "List of featured properties" }
+                      "204": { "description": "Property deleted" },
+                      "404": { "description": "Property not found" }
                     }
                   }
                 },
@@ -269,7 +264,7 @@ public class SwaggerDocumentationController {
                 "/inquiries": {
                   "get": {
                     "tags": ["Inquiries"],
-                    "summary": "List all inquiries (Requires JWT)",
+                    "summary": "List inquiries (ADMIN sees all; USER sees own inquiries)",
                     "security": [{ "bearerAuth": [] }],
                     "responses": {
                       "200": { "description": "List of inquiries" }
@@ -300,23 +295,46 @@ public class SwaggerDocumentationController {
                     }
                   }
                 },
-                "/inquiries/user/{userId}": {
+                "/inquiries/my": {
                   "get": {
                     "tags": ["Inquiries"],
-                    "summary": "Get all inquiries submitted by a user (Requires JWT)",
+                    "summary": "Get inquiries submitted by the authenticated user (Requires JWT)",
                     "security": [{ "bearerAuth": [] }],
-                    "parameters": [
-                      { "name": "userId", "in": "path", "required": true, "schema": { "type": "integer" }, "example": 1 }
-                    ],
                     "responses": {
                       "200": { "description": "User inquiries" }
+                    }
+                  }
+                },
+                "/inquiries/{id}": {
+                  "get": {
+                    "tags": ["Inquiries"],
+                    "summary": "Get inquiry by ID (Owner or ADMIN)",
+                    "security": [{ "bearerAuth": [] }],
+                    "parameters": [
+                      { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" }, "example": 1 }
+                    ],
+                    "responses": {
+                      "200": { "description": "Inquiry details" },
+                      "403": { "description": "Forbidden" },
+                      "404": { "description": "Not found" }
+                    }
+                  },
+                  "delete": {
+                    "tags": ["Inquiries"],
+                    "summary": "Delete inquiry by ID (Owner or ADMIN)",
+                    "security": [{ "bearerAuth": [] }],
+                    "parameters": [
+                      { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" }, "example": 1 }
+                    ],
+                    "responses": {
+                      "204": { "description": "Inquiry deleted" }
                     }
                   }
                 },
                 "/visits": {
                   "get": {
                     "tags": ["Visits"],
-                    "summary": "List all visits (Requires JWT)",
+                    "summary": "List visits (ADMIN sees all; USER sees own visits)",
                     "security": [{ "bearerAuth": [] }],
                     "responses": {
                       "200": { "description": "List of scheduled visits" }
@@ -335,7 +353,7 @@ public class SwaggerDocumentationController {
                             "properties": {
                               "propertyId": { "type": "integer", "example": 1 },
                               "userId": { "type": "integer", "example": 1 },
-                              "visitDate": { "type": "string", "format": "date-time", "example": "2026-11-05T10:30:00" },
+                              "visitDate": { "type": "string", "format": "date", "example": "2026-12-05" },
                               "notes": { "type": "string", "example": "Please arrange entry key at security." }
                             },
                             "required": ["propertyId", "visitDate"]
@@ -348,16 +366,42 @@ public class SwaggerDocumentationController {
                     }
                   }
                 },
-                "/visits/user/{userId}": {
+                "/visits/my": {
                   "get": {
                     "tags": ["Visits"],
-                    "summary": "Get all visits for a specific user (Requires JWT)",
+                    "summary": "Get visits scheduled by the authenticated user (Requires JWT)",
                     "security": [{ "bearerAuth": [] }],
-                    "parameters": [
-                      { "name": "userId", "in": "path", "required": true, "schema": { "type": "integer" }, "example": 1 }
-                    ],
                     "responses": {
                       "200": { "description": "User visits" }
+                    }
+                  }
+                },
+                "/visits/{id}/status": {
+                  "patch": {
+                    "tags": ["Visits"],
+                    "summary": "Update visit status (USER may CANCELLED; ADMIN may CONFIRMED/COMPLETED)",
+                    "security": [{ "bearerAuth": [] }],
+                    "parameters": [
+                      { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" }, "example": 1 }
+                    ],
+                    "requestBody": {
+                      "required": true,
+                      "content": {
+                        "application/json": {
+                          "schema": {
+                            "type": "object",
+                            "properties": {
+                              "status": { "type": "string", "example": "CONFIRMED" },
+                              "notes": { "type": "string", "example": "Confirmed by property agent" }
+                            },
+                            "required": ["status"]
+                          }
+                        }
+                      }
+                    },
+                    "responses": {
+                      "200": { "description": "Visit status updated" },
+                      "403": { "description": "Forbidden" }
                     }
                   }
                 },
@@ -407,6 +451,19 @@ public class SwaggerDocumentationController {
                     ],
                     "responses": {
                       "200": { "description": "Payment details" }
+                    }
+                  }
+                },
+                "/payments/transaction/{transactionId}": {
+                  "get": {
+                    "tags": ["Payments"],
+                    "summary": "Get payment receipt by transaction ID",
+                    "parameters": [
+                      { "name": "transactionId", "in": "path", "required": true, "schema": { "type": "string" }, "example": "TXN-20261129-A1B2C3D4" }
+                    ],
+                    "responses": {
+                      "200": { "description": "Payment details" },
+                      "404": { "description": "Transaction not found" }
                     }
                   }
                 },

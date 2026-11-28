@@ -67,7 +67,10 @@ class PrimeHavenGatewayContractTest {
                 .expectBody(String.class)
                 .value(spec -> {
                     assertThat(spec).contains("\"/auth/login\"", "\"/auth/register\"", "\"/properties\"",
-                            "\"/inquiries\"", "\"/visits\"", "\"/payments/process\"", "\"/payments/{id}\"");
+                            "\"/inquiries\"", "\"/inquiries/my\"", "\"/visits\"", "\"/visits/my\"",
+                            "\"/visits/{id}/status\"", "\"/payments/process\"", "\"/payments/{id}\"",
+                            "\"/payments/transaction/{transactionId}\"");
+                    assertThat(spec).contains("\"format\": \"date\"");
                     assertThat(spec).contains("\"bearerAuth\"");
                 });
     }

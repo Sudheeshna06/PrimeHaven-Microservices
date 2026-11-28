@@ -39,6 +39,9 @@ public class Payment {
     @Column(nullable = false)
     private LocalDateTime paymentDate;
 
+    @Column(nullable = false)
+    private boolean emailNotificationSent;
+
     public Payment() {
     }
 
@@ -133,5 +136,13 @@ public class Payment {
 
     public void setPaymentDate(LocalDateTime paymentDate) {
         this.paymentDate = paymentDate;
+    }
+
+    public boolean isEmailNotificationSent() {
+        return emailNotificationSent;
+    }
+
+    public void setEmailNotificationSent(boolean emailNotificationSent) {
+        this.emailNotificationSent = emailNotificationSent;
     }
 }

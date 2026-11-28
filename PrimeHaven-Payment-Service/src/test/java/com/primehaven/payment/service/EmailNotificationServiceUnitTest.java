@@ -74,4 +74,13 @@ class EmailNotificationServiceUnitTest {
         assertThat(sent).isFalse();
         verify(mailSender, times(1)).send(mimeMessage);
     }
+
+    @Test
+    @DisplayName("escapes HTML special characters in receipt content")
+    void shouldEscapeHtmlInPayerName() {
+        samplePayment.setPayerName("<script>alert(1)</script>");
+        String html = emailService.buildReceiptHtml(samplePayment);
+        assertThat(html).doesNotContain("<script>");
+        assertThat(html).contains("&lt;script&gt;alert(1)&lt;/script&gt;");
+    }
 }

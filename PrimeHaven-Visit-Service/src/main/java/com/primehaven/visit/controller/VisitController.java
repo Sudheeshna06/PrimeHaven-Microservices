@@ -25,12 +25,15 @@ public class VisitController {
                 .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
     }
 
+    private String extractUsername(Authentication auth, String fallback) {
+        return auth != null ? auth.getName() : fallback;
+    }
+
     @PostMapping
     public ResponseEntity<Visit> addVisit(
             @Valid @RequestBody VisitRequest request,
             Authentication authentication) {
-        String username = authentication != null ? authentication.getName() : "anonymous";
-        Visit created = visitService.addVisit(request, username);
+        Visit created = visitService.addVisit(request, extractUsername(authentication, "anonymous"));
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
@@ -39,22 +42,19 @@ public class VisitController {
         if (isAdmin(authentication)) {
             return ResponseEntity.ok(visitService.getAllVisits());
         }
-        String username = authentication != null ? authentication.getName() : "";
-        return ResponseEntity.ok(visitService.getVisitsByUsername(username));
+        return ResponseEntity.ok(visitService.getVisitsByUsername(extractUsername(authentication, "")));
     }
 
     @GetMapping("/my")
     public ResponseEntity<List<Visit>> getMyVisits(Authentication authentication) {
-        String username = authentication != null ? authentication.getName() : "";
-        return ResponseEntity.ok(visitService.getVisitsByUsername(username));
+        return ResponseEntity.ok(visitService.getVisitsByUsername(extractUsername(authentication, "")));
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<Visit> getVisitById(
             @PathVariable Long id,
             Authentication authentication) {
-        String username = authentication != null ? authentication.getName() : "";
-        Visit visit = visitService.getVisitById(id, username, isAdmin(authentication));
+        Visit visit = visitService.getVisitById(id, extractUsername(authentication, ""), isAdmin(authentication));
         return ResponseEntity.ok(visit);
     }
 
@@ -63,8 +63,7 @@ public class VisitController {
             @PathVariable Long id,
             @Valid @RequestBody VisitRequest request,
             Authentication authentication) {
-        String username = authentication != null ? authentication.getName() : "";
-        Visit updated = visitService.updateVisit(id, request, username, isAdmin(authentication));
+        Visit updated = visitService.updateVisit(id, request, extractUsername(authentication, ""), isAdmin(authentication));
         return ResponseEntity.ok(updated);
     }
 
@@ -73,8 +72,7 @@ public class VisitController {
             @PathVariable Long id,
             @Valid @RequestBody VisitStatusUpdateRequest request,
             Authentication authentication) {
-        String username = authentication != null ? authentication.getName() : "";
-        Visit updated = visitService.updateVisitStatus(id, request, username, isAdmin(authentication));
+        Visit updated = visitService.updateVisitStatus(id, request, extractUsername(authentication, ""), isAdmin(authentication));
         return ResponseEntity.ok(updated);
     }
 
@@ -82,8 +80,7 @@ public class VisitController {
     public ResponseEntity<Void> deleteVisit(
             @PathVariable Long id,
             Authentication authentication) {
-        String username = authentication != null ? authentication.getName() : "";
-        visitService.deleteVisit(id, username, isAdmin(authentication));
+        visitService.deleteVisit(id, extractUsername(authentication, ""), isAdmin(authentication));
         return ResponseEntity.noContent().build();
     }
 }

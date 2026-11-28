@@ -95,8 +95,9 @@ public class JwtAuthenticationGlobalFilter implements GlobalFilter, Ordered {
         response.setStatusCode(status);
         response.getHeaders().setContentType(MediaType.APPLICATION_JSON);
 
+        String safeMessage = message == null ? "" : message.replace("\"", "\\\"");
         String json = String.format("{\"status\":%d,\"error\":\"%s\",\"message\":\"%s\"}",
-                status.value(), status.getReasonPhrase(), message);
+                status.value(), status.getReasonPhrase(), safeMessage);
         DataBuffer buffer = response.bufferFactory().wrap(json.getBytes(StandardCharsets.UTF_8));
         return response.writeWith(Mono.just(buffer));
     }
