@@ -93,6 +93,7 @@ public class SwaggerDocumentationController {
                 { "name": "Properties", "description": "Property listings, search, and management" },
                 { "name": "Inquiries", "description": "Buyer/client inquiries on properties" },
                 { "name": "Visits", "description": "Scheduling and viewing property visits" },
+                { "name": "Payments", "description": "Simulated payment processing with automated Gmail receipts" },
                 { "name": "Actuator", "description": "System health and gateway routes" }
               ],
               "paths": {
@@ -357,6 +358,67 @@ public class SwaggerDocumentationController {
                     ],
                     "responses": {
                       "200": { "description": "User visits" }
+                    }
+                  }
+                },
+                "/payments/process": {
+                  "post": {
+                    "tags": ["Payments"],
+                    "summary": "Process simulated property payment and send real email receipt",
+                    "requestBody": {
+                      "required": true,
+                      "content": {
+                        "application/json": {
+                          "schema": {
+                            "type": "object",
+                            "properties": {
+                              "propertyId": { "type": "integer", "example": 1 },
+                              "payerUserId": { "type": "integer", "example": 1 },
+                              "payerEmail": { "type": "string", "example": "2400032271cse1@gmail.com" },
+                              "payerName": { "type": "string", "example": "Sudheeshna" },
+                              "amount": { "type": "number", "example": 50000.00 },
+                              "paymentMethod": { "type": "string", "example": "UPI" }
+                            },
+                            "required": ["propertyId", "payerUserId", "payerEmail", "payerName", "amount", "paymentMethod"]
+                          }
+                        }
+                      }
+                    },
+                    "responses": {
+                      "201": { "description": "Payment successful and email receipt sent" }
+                    }
+                  }
+                },
+                "/payments": {
+                  "get": {
+                    "tags": ["Payments"],
+                    "summary": "Get all payment transactions",
+                    "responses": {
+                      "200": { "description": "List of payments" }
+                    }
+                  }
+                },
+                "/payments/{id}": {
+                  "get": {
+                    "tags": ["Payments"],
+                    "summary": "Get payment receipt by ID",
+                    "parameters": [
+                      { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" }, "example": 1 }
+                    ],
+                    "responses": {
+                      "200": { "description": "Payment details" }
+                    }
+                  }
+                },
+                "/payments/user/{userId}": {
+                  "get": {
+                    "tags": ["Payments"],
+                    "summary": "Get payment history for a specific user",
+                    "parameters": [
+                      { "name": "userId", "in": "path", "required": true, "schema": { "type": "integer" }, "example": 1 }
+                    ],
+                    "responses": {
+                      "200": { "description": "User payments" }
                     }
                   }
                 },

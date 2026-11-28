@@ -83,6 +83,10 @@ public class JwtAuthenticationGlobalFilter implements GlobalFilter, Ordered {
         if (path.startsWith("/actuator")) {
             return true;
         }
+        // Payments endpoints can be tested publicly or with JWT
+        if (path.startsWith("/payments")) {
+            return true;
+        }
         return false;
     }
 
