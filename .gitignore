@@ -1,0 +1,6 @@
+# Terraform state, cache, and private keys
+terraform/.terraform/
+terraform/*.tfstate
+terraform/*.tfstate.*
+terraform/*.pem
+terraform/.terraform.lock.hcl
