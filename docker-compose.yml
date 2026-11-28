@@ -1,0 +1,161 @@
+version: '3.9'
+
+networks:
+  primehaven-network:
+    driver: bridge
+
+volumes:
+  mysql-data:
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: primehaven-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_USER: primehaven
+      MYSQL_PASSWORD: primehaven123
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./create_databases.sql:/docker-entrypoint-initdb.d/init.sql
+    ports:
+      - "3306:3306"
+    networks:
+      - primehaven-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  eureka-server:
+    build: ./primehaven-eureka-server
+    container_name: primehaven-eureka
+    ports:
+      - "8761:8761"
+    networks:
+      - primehaven-network
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8761/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+
+  auth-service:
+    build: ./PrimeHaven-Auth-Service
+    container_name: primehaven-auth
+    ports:
+      - "8082:8082"
+    networks:
+      - primehaven-network
+    depends_on:
+      mysql:
+        condition: service_healthy
+      eureka-server:
+        condition: service_healthy
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/primehaven_auth?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      - SPRING_DATASOURCE_USERNAME=primehaven
+      - SPRING_DATASOURCE_PASSWORD=primehaven123
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
+      - JWT_SECRET=PrimeHavenSuperSecretKeyForJWTAuthentication2026SecureHMACSHA256
+
+  property-service:
+    build: ./primehaven-property-service
+    container_name: primehaven-property
+    ports:
+      - "8081:8081"
+    networks:
+      - primehaven-network
+    depends_on:
+      mysql:
+        condition: service_healthy
+      eureka-server:
+        condition: service_healthy
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/primehaven_property?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      - SPRING_DATASOURCE_USERNAME=primehaven
+      - SPRING_DATASOURCE_PASSWORD=primehaven123
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
+      - JWT_SECRET=PrimeHavenSuperSecretKeyForJWTAuthentication2026SecureHMACSHA256
+
+  inquiry-service:
+    build: ./PrimeHaven-Inquiry-Service
+    container_name: primehaven-inquiry
+    ports:
+      - "8083:8083"
+    networks:
+      - primehaven-network
+    depends_on:
+      mysql:
+        condition: service_healthy
+      eureka-server:
+        condition: service_healthy
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/primehaven_inquiry?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      - SPRING_DATASOURCE_USERNAME=primehaven
+      - SPRING_DATASOURCE_PASSWORD=primehaven123
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
+      - JWT_SECRET=PrimeHavenSuperSecretKeyForJWTAuthentication2026SecureHMACSHA256
+
+  visit-service:
+    build: ./PrimeHaven-Visit-Service
+    container_name: primehaven-visit
+    ports:
+      - "8084:8084"
+    networks:
+      - primehaven-network
+    depends_on:
+      mysql:
+        condition: service_healthy
+      eureka-server:
+        condition: service_healthy
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/primehaven_visit?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      - SPRING_DATASOURCE_USERNAME=primehaven
+      - SPRING_DATASOURCE_PASSWORD=primehaven123
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
+      - JWT_SECRET=PrimeHavenSuperSecretKeyForJWTAuthentication2026SecureHMACSHA256
+
+  payment-service:
+    build: ./PrimeHaven-Payment-Service
+    container_name: primehaven-payment
+    ports:
+      - "8086:8086"
+    networks:
+      - primehaven-network
+    depends_on:
+      mysql:
+        condition: service_healthy
+      eureka-server:
+        condition: service_healthy
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/primehaven_payment?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      - SPRING_DATASOURCE_USERNAME=primehaven
+      - SPRING_DATASOURCE_PASSWORD=primehaven123
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
+      - JWT_SECRET=PrimeHavenSuperSecretKeyForJWTAuthentication2026SecureHMACSHA256
+      - MAIL_USERNAME=2400032271cse1@gmail.com
+      - MAIL_PASSWORD=${MAIL_PASSWORD}
+
+  api-gateway:
+    build: ./PrimeHaven-API-Gateway
+    container_name: primehaven-gateway
+    ports:
+      - "8080:8080"
+    networks:
+      - primehaven-network
+    depends_on:
+      eureka-server:
+        condition: service_healthy
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
+      - JWT_SECRET=PrimeHavenSuperSecretKeyForJWTAuthentication2026SecureHMACSHA256
